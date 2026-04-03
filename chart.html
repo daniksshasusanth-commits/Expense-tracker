@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Expense Chart</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+</head>
+
+<body class="page-shell chart-page" data-time="morning">
+
+<main class="chart-page-shell">
+
+<section class="hero-card">
+<div>
+<p class="eyebrow">Expense Tracker</p>
+<h1 id="chartTitle">Your exact expense chart</h1>
+<p id="chartSubtitle" class="hero-copy">Loading your saved expenses...</p>
+</div>
+
+<div class="inline-actions">
+<a id="dashboardLink" class="secondary-button" href="dashboard.html">Dashboard</a>
+<a id="viewListLink" class="primary-button" href="viewExpense">Expense List</a>
+<a id="reportLink" class="secondary-button" href="expenseReport?period=monthly">Expense Report</a>
+</div>
+</section>
+
+<section class="summary-grid">
+<article class="summary-card">
+<span>Total spent</span>
+<strong id="totalSpent">Rs. 0.00</strong>
+</article>
+<article class="summary-card">
+<span>Saved entries</span>
+<strong id="entryCount">0</strong>
+</article>
+<article class="summary-card">
+<span>Largest expense</span>
+<strong id="largestExpense">No expenses yet</strong>
+</article>
+</section>
+
+<section class="chart-grid">
+<article class="glass-card">
+<h2>Spending by category</h2>
+<p class="section-copy light-copy">This chart shows the complete share of each category for your account.</p>
+<div class="chart-wrap">
+<canvas id="categoryChart"></canvas>
+</div>
+</article>
+
+<article class="glass-card">
+<h2>Exact expenses</h2>
+<p class="section-copy light-copy">Every saved expense appears here with its exact amount.</p>
+<div class="chart-wrap chart-wrap-wide">
+<canvas id="expenseChart"></canvas>
+</div>
+</article>
+</section>
+
+<section class="glass-card">
+<h2>Detailed breakdown</h2>
+<div id="emptyState" class="empty-state hidden">No expenses found yet. Add one from the dashboard to see your chart come alive.</div>
+
+<table id="expenseTable" class="data-table">
+<thead>
+<tr>
+<th>#</th>
+<th>Date</th>
+<th>Name</th>
+<th>Category</th>
+<th>Amount</th>
+</tr>
+</thead>
+<tbody id="expenseTableBody"></tbody>
+</table>
+</section>
+
+</main>
+
+<script>
+const currency = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 2
+});
+
+function normalizeName(name) {
+  if (!name) return "Admin";
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(" ");
+}
+
+const params = new URLSearchParams(window.location.search);
+const paramUser = params.get("user");
+const storedUser = localStorage.getItem("expenseTrackerUser");
+const user = paramUser || storedUser || "admin";
+
+localStorage.setItem("expenseTrackerUser", user);
+
+const hour = new Date().getHours();
+document.body.dataset.time = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+
+const encodedUser = encodeURIComponent(user);
+const displayName = normalizeName(user);
+
+document.getElementById("chartTitle").textContent = `${displayName}'s exact expense chart`;
+document.getElementById("chartSubtitle").textContent = `A complete look at every saved expense and the categories that shape ${displayName}'s spending.`;
+document.getElementById("dashboardLink").href = `dashboard.html?user=${encodedUser}`;
+document.getElementById("viewListLink").href = `viewExpense?user=${encodedUser}`;
+document.getElementById("reportLink").href = `expenseReport?user=${encodedUser}&period=monthly`;
+
+let categoryChart;
+let expenseChart;
+
+function createOrUpdateChart(canvasId, currentChart, config) {
+  if (currentChart) {
+    currentChart.destroy();
+  }
+  return new Chart(document.getElementById(canvasId), config);
+}
+
+function renderEmptyState() {
+  document.getElementById("emptyState").classList.remove("hidden");
+  document.getElementById("expenseTable").classList.add("hidden");
+
+  categoryChart = createOrUpdateChart("categoryChart", categoryChart, {
+    type: "doughnut",
+    data: {
+      labels: ["No expenses yet"],
+      datasets: [{
+        data: [1],
+        backgroundColor: ["rgba(255,255,255,0.35)"],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      plugins: {
+        legend: { labels: { color: "#ffffff" } }
+      }
+    }
+  });
+
+  expenseChart = createOrUpdateChart("expenseChart", expenseChart, {
+    type: "bar",
+    data: {
+      labels: ["No expenses yet"],
+      datasets: [{
+        data: [0],
+        backgroundColor: ["rgba(255,255,255,0.35)"],
+        borderRadius: 12
+      }]
+    },
+    options: {
+      scales: {
+        x: { ticks: { color: "#ffffff" }, grid: { display: false } },
+        y: { ticks: { color: "#ffffff" }, grid: { color: "rgba(255,255,255,0.15)" } }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+}
+
+fetch(`chartData?user=${encodedUser}`)
+  .then(response => response.json())
+  .then(data => {
+    const entries = data.entries || [];
+    const categories = (data.categories || []).filter(item => item.amount > 0);
+
+    document.getElementById("totalSpent").textContent = currency.format(data.total || 0);
+    document.getElementById("entryCount").textContent = String(data.count || 0);
+    document.getElementById("largestExpense").textContent = entries.length
+      ? `${entries[0].name} - ${currency.format(entries[0].amount)}`
+      : "No expenses yet";
+
+    if (!entries.length) {
+      renderEmptyState();
+      return;
+    }
+
+    document.getElementById("emptyState").classList.add("hidden");
+    document.getElementById("expenseTable").classList.remove("hidden");
+
+    categoryChart = createOrUpdateChart("categoryChart", categoryChart, {
+      type: "doughnut",
+      data: {
+        labels: categories.map(item => item.label),
+        datasets: [{
+          data: categories.map(item => item.amount),
+          backgroundColor: ["#ff8a3d", "#2bb3ff", "#35c68b", "#ffd166", "#ff5f6d", "#7a77ff"],
+          borderColor: "rgba(255,255,255,0.12)",
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            labels: {
+              color: "#ffffff",
+              boxWidth: 14
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label(context) {
+                return `${context.label}: ${currency.format(context.raw)}`;
+              }
+            }
+          }
+        }
+      }
+    });
+
+    expenseChart = createOrUpdateChart("expenseChart", expenseChart, {
+      type: "bar",
+      data: {
+        labels: entries.map(item => `${item.name} - ${item.category}`),
+        datasets: [{
+          data: entries.map(item => item.amount),
+          backgroundColor: ["#ff8a3d", "#ffb347", "#35c68b", "#2bb3ff", "#7a77ff", "#ff5f6d"],
+          borderRadius: 14,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label(context) {
+                return currency.format(context.raw);
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: { color: "#ffffff" },
+            grid: { display: false }
+          },
+          y: {
+            ticks: {
+              color: "#ffffff",
+              callback(value) {
+                return currency.format(value);
+              }
+            },
+            grid: { color: "rgba(255,255,255,0.15)" }
+          }
+        }
+      }
+    });
+
+    const tableBody = document.getElementById("expenseTableBody");
+    tableBody.innerHTML = entries.map((item, index) => `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${item.displayDate || "Date not specified"}</td>
+        <td>${item.name}</td>
+        <td>${item.category}</td>
+        <td>${currency.format(item.amount)}</td>
+      </tr>
+    `).join("");
+  })
+  .catch(() => {
+    renderEmptyState();
+    document.getElementById("chartSubtitle").textContent = "The chart could not load right now. Start Tomcat and try again.";
+  });
+</script>
+
+</body>
+</html>

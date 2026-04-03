@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body class="page-shell welcome-page" data-time="morning">
+
+<main class="glass-layout">
+
+<section class="hero-card intro-card">
+<p class="eyebrow">Expense Tracker</p>
+<h1 id="welcomeGreeting">Good morning, Admin!</h1>
+<p id="welcomeCopy" class="hero-copy">
+Welcome back. Your dashboard is ready with your latest expenses and charts.
+</p>
+
+<div class="button-stack" style="margin-top:26px;">
+<a id="continueLink" class="primary-button" href="dashboard.html">Open Dashboard</a>
+<a id="chartShortcut" class="secondary-button" href="chart.html">See Expense Chart</a>
+</div>
+</section>
+
+</main>
+
+<script>
+function normalizeName(name) {
+  if (!name) return "Admin";
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(" ");
+}
+
+function greetingByHour(hour) {
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+const params = new URLSearchParams(window.location.search);
+const user = params.get("user") || localStorage.getItem("expenseTrackerUser") || "admin";
+localStorage.setItem("expenseTrackerUser", user);
+
+const hour = new Date().getHours();
+document.body.dataset.time = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+
+const displayName = normalizeName(user);
+document.getElementById("welcomeGreeting").textContent = `${greetingByHour(hour)}, ${displayName}!`;
+document.getElementById("welcomeCopy").textContent = `${displayName}, your personal expense space is ready. Jump into the dashboard to add expenses and see the exact chart for your spending.`;
+
+const encodedUser = encodeURIComponent(user);
+document.getElementById("continueLink").href = `dashboard.html?user=${encodedUser}`;
+document.getElementById("chartShortcut").href = `chart.html?user=${encodedUser}`;
+</script>
+
+</body>
+</html>

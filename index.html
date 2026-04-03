@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Expense Tracker Login</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body class="page-shell auth-page" data-time="morning">
+
+<main class="glass-layout login-layout">
+
+<section class="hero-card intro-card">
+<p class="eyebrow">Expense Tracker</p>
+<h1>Track every expense with a cleaner, sharper daily view.</h1>
+<p class="hero-copy">
+Create your own account, sign in with email or phone, and see an exact chart for your own spending.
+</p>
+</section>
+
+<section class="form-card auth-panels">
+<div class="auth-section">
+<h2>Sign In</h2>
+<p class="section-copy">Use your username, email address, or phone number with the password you created.</p>
+
+<div id="loginError" class="status-message error hidden"></div>
+
+<form action="login" method="post" class="stack-form">
+<input type="text" name="identifier" placeholder="Username, email, or phone number" autocomplete="username" required>
+<input type="password" name="password" placeholder="Password" autocomplete="current-password" required>
+<button type="submit">Open My Tracker</button>
+</form>
+</div>
+
+<div class="auth-divider"><span>or</span></div>
+
+<div class="auth-section">
+<h2>Create Account</h2>
+<p class="section-copy">Pick your own username and password, then attach an email, phone, or both.</p>
+
+<div id="signupError" class="status-message error hidden"></div>
+
+<form action="signup" method="post" class="stack-form">
+<input type="text" name="username" placeholder="Choose a username" autocomplete="username" required>
+<input type="email" name="email" placeholder="Email address" autocomplete="email">
+<input type="tel" name="phone" placeholder="Phone number" autocomplete="tel">
+<input type="password" name="password" placeholder="Create a password" autocomplete="new-password" required>
+<button type="submit">Create My Account</button>
+</form>
+
+<p class="field-hint">At least one of email or phone number is required.</p>
+</div>
+</section>
+
+</main>
+
+<script>
+const hour = new Date().getHours();
+document.body.dataset.time = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+
+const params = new URLSearchParams(window.location.search);
+
+const loginError = params.get("loginError");
+const signupError = params.get("signupError");
+const loginBox = document.getElementById("loginError");
+const signupBox = document.getElementById("signupError");
+
+if (loginError) {
+  loginBox.textContent = "We couldn't sign you in. Use your username, email, or phone number together with the correct password.";
+  loginBox.classList.remove("hidden");
+}
+
+if (signupError) {
+  const messages = {
+    basic: "Username and password are required.",
+    contact: "Please add at least one contact method: email or phone number.",
+    email: "Please enter a valid email address.",
+    phone: "Please enter a valid phone number with at least 10 digits.",
+    username: "That username is already taken. Choose a different one.",
+    emailExists: "That email address is already registered.",
+    phoneExists: "That phone number is already registered."
+  };
+
+  signupBox.textContent = messages[signupError] || "We couldn't create your account. Please try again.";
+  signupBox.classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>

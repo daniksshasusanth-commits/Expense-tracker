@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body class="page-shell dashboard-page" data-time="morning">
+
+<main class="dashboard-shell dashboard-shell-rich">
+
+<section class="hero-card dashboard-hero dashboard-hero-rich">
+<div class="dashboard-hero-copy">
+<p class="eyebrow">Expense Tracker</p>
+<h1 id="dashboardGreeting">Welcome back</h1>
+<p id="dashboardCopy" class="hero-copy">Keep your spending in focus and update your chart in real time.</p>
+
+<div class="hero-pill-row">
+<span class="hero-pill">Daily date separation</span>
+<span class="hero-pill">Weekly and monthly reports</span>
+<span class="hero-pill">Budget-aware alerts</span>
+</div>
+
+<div class="inline-actions hero-actions">
+<a id="viewExpensesLinkTop" class="secondary-button" href="viewExpense">View Expenses</a>
+<a id="logoutLink" class="primary-button" href="index.html">Log Out</a>
+</div>
+</div>
+
+<aside class="hero-spotlight">
+<p class="spotlight-label">Money Pulse</p>
+<div class="spotlight-shell">
+<div class="spotlight-grid">
+<article class="spotlight-metric">
+<span>This week</span>
+<strong id="heroWeekValue">Rs. 0.00</strong>
+</article>
+<article class="spotlight-metric">
+<span>This month</span>
+<strong id="heroMonthValue">Rs. 0.00</strong>
+</article>
+<article class="spotlight-metric accent-metric">
+<span id="heroBudgetLabel">Budget left</span>
+<strong id="heroBudgetValue">No limit</strong>
+</article>
+</div>
+<p class="spotlight-note">Track spending, update names, clear saved entries, and jump into reports from one focused workspace.</p>
+</div>
+</aside>
+</section>
+
+<section class="dashboard-columns">
+<div class="dashboard-main-column">
+<article class="form-card form-card-rich">
+<div class="section-heading">
+<p class="eyebrow panel-eyebrow">Capture Expense</p>
+<h2>Add Expense</h2>
+<p class="section-copy">Every saved entry updates your daily list, chart, and weekly/monthly reports automatically.</p>
+</div>
+
+<div id="dashboardMessage" class="status-message error hidden">
+Please enter a valid amount greater than zero.
+</div>
+
+<form action="addExpense" method="post" class="stack-form expense-form-grid">
+<input type="hidden" name="username" id="usernameField">
+<input type="text" name="name" placeholder="Expense Name" required>
+
+<div class="form-row-two">
+<select name="category" id="categorySelect">
+<option>Food</option>
+<option>Travel</option>
+<option>Shopping</option>
+<option>Bills</option>
+<option>Other</option>
+</select>
+
+<input type="number" name="amount" placeholder="Amount" step="0.01" min="0.01" required>
+</div>
+
+<div class="form-row-two">
+<div id="customCategoryWrap" class="hidden">
+<input type="text" name="otherCategory" id="otherCategoryField" placeholder="What type of expense is this?">
+</div>
+
+<input type="date" name="expenseDate" id="expenseDateField" required>
+</div>
+
+<button type="submit">Add Expense</button>
+</form>
+
+<p class="field-hint">Tip: the saved date is used for daily separation and for the weekly and monthly expenditure reports.</p>
+</article>
+
+<article class="glass-card settings-card">
+<div class="section-heading">
+<p class="eyebrow panel-eyebrow">Control Center</p>
+<h2>Money Limit Settings</h2>
+<p class="section-copy light-copy">Set a monthly limit, enable money alerts, and switch weekly report notifications on or off.</p>
+</div>
+
+<div id="settingsStatus" class="status-message hidden"></div>
+
+<form action="userSettings" method="post" class="stack-form">
+<input type="hidden" name="user" id="settingsUserField">
+<input type="number" name="budgetLimit" id="budgetLimitField" placeholder="Monthly spending limit" step="0.01" min="0">
+
+<label class="toggle-row">
+<input type="checkbox" name="budgetAlertsEnabled" id="budgetAlertsField">
+<span>Enable money limit notifications</span>
+</label>
+
+<label class="toggle-row">
+<input type="checkbox" name="weeklyReportEnabled" id="weeklyReportField">
+<span>Enable weekly report notifications</span>
+</label>
+
+<button type="submit">Save Settings</button>
+</form>
+</article>
+
+</div>
+
+<div class="dashboard-side-column">
+<aside class="glass-card side-card shortcut-card">
+<div class="section-heading">
+<p class="eyebrow panel-eyebrow">Navigate Fast</p>
+<h2>Your Shortcuts</h2>
+<p class="section-copy light-copy">Jump into the list, chart, and ready-made reports without leaving the dashboard rhythm.</p>
+</div>
+
+<div class="button-stack shortcut-grid">
+<a id="viewExpensesLink" class="secondary-button" href="viewExpense">View Exact Expenses</a>
+<a id="chartLink" class="primary-button" href="chart.html">Open Expense Chart</a>
+<a id="weeklyReportLink" class="secondary-button" href="expenseReport?period=weekly">Weekly Report</a>
+<a id="monthlyReportLink" class="secondary-button" href="expenseReport?period=monthly">Monthly Report</a>
+</div>
+</aside>
+
+<article class="glass-card live-report-card">
+<div class="section-heading">
+<p class="eyebrow panel-eyebrow">Live Summary</p>
+<h2>Money Report</h2>
+<p id="liveSummaryCopy" class="section-copy light-copy">Loading your latest weekly and monthly spending summary...</p>
+</div>
+
+<div class="compact-summary-grid">
+<article class="mini-summary-card">
+<span>This week</span>
+<strong id="weekSpentValue">Rs. 0.00</strong>
+</article>
+<article class="mini-summary-card">
+<span>This month</span>
+<strong id="monthSpentValue">Rs. 0.00</strong>
+</article>
+<article class="mini-summary-card">
+<span id="budgetStateLabel">Budget left</span>
+<strong id="remainingBudgetValue">No limit</strong>
+</article>
+</div>
+</article>
+
+<article class="glass-card danger-zone danger-zone-rich">
+<div class="section-heading">
+<p class="eyebrow panel-eyebrow">Danger Zone</p>
+<h2>Clear Saved Data</h2>
+<p class="section-copy light-copy">Choose how much of the current user's saved information should be cleared. These actions cannot be undone.</p>
+</div>
+
+<div id="clearDataStatus" class="status-message hidden"></div>
+
+<div class="button-stack clear-data-stack">
+<form action="clearUserData" method="post" class="confirm-action-form">
+<input type="hidden" name="user" id="clearExpensesUserField">
+<input type="hidden" name="scope" value="expenses">
+<button type="submit" class="danger-button">Clear All Expenses</button>
+</form>
+
+<form action="clearUserData" method="post" class="confirm-action-form" data-confirm="This will delete all saved expenses and reset your money limit settings. Do you want to continue?">
+<input type="hidden" name="user" id="clearAllUserField">
+<input type="hidden" name="scope" value="all">
+<button type="submit" class="danger-button danger-button-soft">Clear Expenses And Settings</button>
+</form>
+</div>
+</article>
+</div>
+</section>
+
+</main>
+
+<script>
+const currency = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 2
+});
+
+function normalizeName(name) {
+  if (!name) return "Admin";
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(" ");
+}
+
+function greetingByHour(hour) {
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+function setStatus(element, message, type) {
+  if (!message) {
+    element.textContent = "";
+    element.className = "status-message hidden";
+    return;
+  }
+
+  element.textContent = message;
+  element.className = `status-message ${type}`;
+}
+
+function showNotificationAlerts(messages) {
+  messages.filter(Boolean).forEach(message => {
+    window.alert(message);
+  });
+}
+
+function todayValue() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset();
+  return new Date(now.getTime() - offset * 60000).toISOString().slice(0, 10);
+}
+
+const params = new URLSearchParams(window.location.search);
+const paramUser = params.get("user");
+const storedUser = localStorage.getItem("expenseTrackerUser");
+const user = paramUser || storedUser || "admin";
+
+localStorage.setItem("expenseTrackerUser", user);
+
+const hour = new Date().getHours();
+document.body.dataset.time = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+
+const displayName = normalizeName(user);
+document.getElementById("dashboardGreeting").textContent = `${greetingByHour(hour)}, ${displayName}!`;
+document.getElementById("dashboardCopy").textContent = `${displayName}, this is your live expense space. Add an entry, set a money limit, and generate weekly or monthly reports whenever you need them.`;
+document.getElementById("usernameField").value = user;
+document.getElementById("settingsUserField").value = user;
+document.getElementById("expenseDateField").value = todayValue();
+
+const encodedUser = encodeURIComponent(user);
+document.getElementById("viewExpensesLink").href = `viewExpense?user=${encodedUser}`;
+document.getElementById("viewExpensesLinkTop").href = `viewExpense?user=${encodedUser}`;
+document.getElementById("chartLink").href = `chart.html?user=${encodedUser}`;
+document.getElementById("weeklyReportLink").href = `expenseReport?user=${encodedUser}&period=weekly`;
+document.getElementById("monthlyReportLink").href = `expenseReport?user=${encodedUser}&period=monthly`;
+
+document.getElementById("logoutLink").addEventListener("click", () => {
+  localStorage.removeItem("expenseTrackerUser");
+});
+
+const categorySelect = document.getElementById("categorySelect");
+const customCategoryWrap = document.getElementById("customCategoryWrap");
+const otherCategoryField = document.getElementById("otherCategoryField");
+const dashboardMessage = document.getElementById("dashboardMessage");
+const settingsStatus = document.getElementById("settingsStatus");
+const clearDataStatus = document.getElementById("clearDataStatus");
+const budgetLimitField = document.getElementById("budgetLimitField");
+const budgetAlertsField = document.getElementById("budgetAlertsField");
+const weeklyReportField = document.getElementById("weeklyReportField");
+document.getElementById("clearExpensesUserField").value = user;
+document.getElementById("clearAllUserField").value = user;
+
+function syncCustomCategoryField() {
+  const isOther = categorySelect.value === "Other";
+  customCategoryWrap.classList.toggle("hidden", !isOther);
+  otherCategoryField.required = isOther;
+
+  if (!isOther) {
+    otherCategoryField.value = "";
+  }
+}
+
+function loadMoneySettings() {
+  fetch(`userSettings?user=${encodedUser}`)
+    .then(response => response.json())
+    .then(data => {
+      budgetLimitField.value = data.hasLimit ? String(data.budgetLimit) : "";
+      budgetAlertsField.checked = Boolean(data.budgetAlertsEnabled);
+      weeklyReportField.checked = Boolean(data.weeklyReportEnabled);
+
+      document.getElementById("weekSpentValue").textContent = currency.format(data.currentWeekTotal || 0);
+      document.getElementById("monthSpentValue").textContent = currency.format(data.currentMonthTotal || 0);
+      document.getElementById("heroWeekValue").textContent = currency.format(data.currentWeekTotal || 0);
+      document.getElementById("heroMonthValue").textContent = currency.format(data.currentMonthTotal || 0);
+
+      const budgetStateLabel = document.getElementById("budgetStateLabel");
+      const remainingBudgetValue = document.getElementById("remainingBudgetValue");
+      const heroBudgetLabel = document.getElementById("heroBudgetLabel");
+      const heroBudgetValue = document.getElementById("heroBudgetValue");
+
+      if (data.hasLimit) {
+        if (data.overBudget) {
+          budgetStateLabel.textContent = "Over by";
+          remainingBudgetValue.textContent = currency.format(Math.abs(data.remainingBudget || 0));
+          heroBudgetLabel.textContent = "Over by";
+          heroBudgetValue.textContent = currency.format(Math.abs(data.remainingBudget || 0));
+        } else {
+          budgetStateLabel.textContent = "Budget left";
+          remainingBudgetValue.textContent = currency.format(Math.max(data.remainingBudget || 0, 0));
+          heroBudgetLabel.textContent = "Budget left";
+          heroBudgetValue.textContent = currency.format(Math.max(data.remainingBudget || 0, 0));
+        }
+      } else {
+        budgetStateLabel.textContent = "Budget left";
+        remainingBudgetValue.textContent = "No limit";
+        heroBudgetLabel.textContent = "Budget left";
+        heroBudgetValue.textContent = "No limit";
+      }
+
+      document.getElementById("liveSummaryCopy").textContent =
+        `${displayName}, ${data.currentWeekCount || 0} expenses were recorded this week and ${data.currentMonthCount || 0} dated expenses are included in ${data.monthLabel || "this month"}.`;
+
+      const alertMessages = [];
+
+      if (data.budgetAlertsEnabled) {
+        if (!data.hasLimit) {
+          alertMessages.push("Money limit notifications are enabled. Add a monthly limit to start alerting against overspending.");
+        } else if (data.overBudget) {
+          alertMessages.push(`Budget alert: you are over your monthly limit by ${currency.format(Math.abs(data.remainingBudget || 0))}.`);
+        } else if (data.nearBudget) {
+          alertMessages.push(`Budget alert: you are close to your monthly limit. Remaining budget: ${currency.format(Math.max(data.remainingBudget || 0, 0))}.`);
+        } else {
+          alertMessages.push(`Monthly limit tracking is active. Remaining budget: ${currency.format(Math.max(data.remainingBudget || 0, 0))}.`);
+        }
+      }
+
+      if (data.weeklyReportEnabled) {
+        alertMessages.push(`Weekly report notification: ${data.currentWeekCount || 0} expenses this week for ${currency.format(data.currentWeekTotal || 0)}.`);
+      }
+
+      showNotificationAlerts(alertMessages);
+    })
+    .catch(() => {
+      document.getElementById("liveSummaryCopy").textContent = "Your money settings could not be loaded right now.";
+    });
+}
+
+categorySelect.addEventListener("change", syncCustomCategoryField);
+syncCustomCategoryField();
+
+if (params.get("error") === "amount") {
+  dashboardMessage.textContent = "Please enter a valid amount greater than zero.";
+  dashboardMessage.classList.remove("hidden");
+}
+
+if (params.get("error") === "category") {
+  dashboardMessage.textContent = "Please enter the exact expense type when you choose Other.";
+  dashboardMessage.classList.remove("hidden");
+  categorySelect.value = "Other";
+  syncCustomCategoryField();
+}
+
+if (params.get("error") === "date") {
+  dashboardMessage.textContent = "Please choose a valid date for the expense.";
+  dashboardMessage.classList.remove("hidden");
+}
+
+if (params.get("saved") === "settings") {
+  setStatus(settingsStatus, "Money limit and weekly report settings saved.", "success");
+}
+
+if (params.get("error") === "settings") {
+  setStatus(settingsStatus, "The settings could not be saved. Please enter a valid budget limit.", "error");
+}
+
+if (params.get("cleared") === "expenses") {
+  setStatus(clearDataStatus, params.get("empty") === "1"
+    ? "There were no saved expenses to clear for this user."
+    : "All saved expenses were cleared for this user.", "success");
+}
+
+if (params.get("cleared") === "all") {
+  setStatus(clearDataStatus, "All saved expenses and money settings were cleared for this user.", "success");
+}
+
+document.querySelectorAll(".confirm-action-form").forEach(form => {
+  form.addEventListener("submit", event => {
+    const message = form.dataset.confirm || "This will delete all saved expenses for the current user. Do you want to continue?";
+    if (!window.confirm(message)) {
+      event.preventDefault();
+    }
+  });
+});
+
+loadMoneySettings();
+</script>
+
+</body>
+</html>
